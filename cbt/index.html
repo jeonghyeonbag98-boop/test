@@ -106,7 +106,8 @@ button { font: inherit; color: inherit; }
 .tw { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 0 10px; align-items: center; text-align: left; border: 0; background: var(--paper); border-radius: 10px; padding: 8px 12px; cursor: pointer; min-height: 48px; }
 .tw-src { font-size: .74rem; color: var(--muted); }
 .tw-q { grid-row: 2; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.tw-n { grid-row: 1 / span 2; grid-column: 2; color: var(--bad); font-weight: 600; font-size: .95rem; }
+.tw-n { grid-row: 1 / span 2; grid-column: 2; color: var(--bad); font-weight: 600; font-size: .95rem; text-align: right; line-height: 1.25; }
+.tw-n small { font-size: .74rem; color: var(--memo-ink); }
 .group { display: grid; gap: 10px; }
 .group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .group-head h2 { margin: 0; font-size: 1.02rem; }
@@ -148,6 +149,7 @@ button { font: inherit; color: inherit; }
 .qno { font-family: var(--font-num); font-weight: 600; font-size: 1.15rem; color: var(--omr); min-width: 1.6em; }
 .tag { font-size: .76rem; color: var(--muted); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px; }
 .wbadge { font-size: .76rem; color: var(--bad); background: var(--bad-soft); border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+.wbadge.u { color: var(--memo-ink); background: var(--memo); }
 .stem { font-size: 1.04rem; font-weight: 500; display: grid; gap: 10px; }
 .stem p, .ct p, .expl p { margin: 0; }
 .box { border: 1px solid var(--rule); background: var(--sheet); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; font-size: .95rem; font-weight: 400; overflow-x: auto; }
@@ -173,6 +175,9 @@ img.inl { height: 1.1em; width: auto; vertical-align: -0.15em; margin: 0 2px; }
 .fb.bad { background: var(--bad-soft); color: var(--bad); }
 .fb strong { font-size: 1.15rem; }
 .fb span { color: var(--ink); font-size: .92rem; }
+.fb.unsure { background: var(--memo); color: var(--memo-ink); border: 1px solid var(--memo-rule); }
+.unsure-btn { justify-self: start; margin-top: 8px; border: 1px solid var(--memo-rule); background: var(--sheet); color: var(--memo-ink); border-radius: 999px; padding: 8px 14px; min-height: 40px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.fb.unsure .unsure-btn { background: transparent; color: var(--muted); border-color: var(--rule); }
 .memo { background: var(--memo); border: 1px solid var(--memo-rule); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; }
 .memo h3 { margin: 0; font-size: .85rem; color: var(--memo-ink); letter-spacing: .02em; }
 .memo h3 span { color: var(--ink); font-weight: 700; }
@@ -210,6 +215,7 @@ img.inl { height: 1.1em; width: auto; vertical-align: -0.15em; margin: 0 2px; }
 .cell { position: relative; height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); font-family: var(--font-num); font-size: .9rem; cursor: pointer; }
 .cell.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .cell.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.cell.unsure { background: var(--memo); border-color: var(--memo-ink); color: var(--memo-ink); }
 .cell.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cell sup { position: absolute; top: -5px; right: -4px; background: var(--bad); color: #fff; font-size: .62rem; border-radius: 8px; padding: 0 4px; line-height: 15px; font-family: var(--font-num); }
 
@@ -369,10 +375,11 @@ function sessList(id) { return isSetSession(id) ? setKeys(id) : ((S.ss[id] || {}
 function ensureSess(id) { if (!S.ss[id]) S.ss[id] = { pos: 0, picks: {}, u: Date.now() }; return S.ss[id]; }
 function allKeys() { const out = []; for (const s of DATA.sets) for (const q of DATA.q[s.id]) out.push(key(s.id, q.n)); return out; }
 function wrongKeys(mode, sec) {
-  const ks = allKeys().filter(k => { const r = rec(k); if (!r || !r[1]) return false;
+  const ks = allKeys().filter(k => { const r = rec(k); if (!r || !(r[1] || r[4])) return false;
     if (sec && QMAP[k].q.s !== sec) return false;
-    if (mode === 'w2') return r[1] >= 2; if (mode === 'w3') return r[1] >= 3; if (mode === 'recent') return r[2] === 0; return true; });
-  ks.sort((a, b) => rec(b)[1] - rec(a)[1]);
+    if (mode === 'w2') return r[1] >= 2; if (mode === 'w3') return r[1] >= 3; if (mode === 'recent') return r[2] === 0;
+    if (mode === 'unsure') return r[4] > 0; return true; });
+  ks.sort((a, b) => rec(b)[1] - rec(a)[1] || (rec(b)[4] || 0) - (rec(a)[4] || 0));
   return ks;
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -399,13 +406,14 @@ function scoreOf(id) {
 let wrongMode = 'all', wrongSec = 0;
 /* per-subject totals over every question ever answered */
 function subjStats() {
-  const st = { 1: { q: 0, w: 0, wq: 0, att: 0 }, 2: { q: 0, w: 0, wq: 0, att: 0 }, 3: { q: 0, w: 0, wq: 0, att: 0 } };
+  const st = { 1: { q: 0, w: 0, u: 0, wq: 0, att: 0 }, 2: { q: 0, w: 0, u: 0, wq: 0, att: 0 }, 3: { q: 0, w: 0, u: 0, wq: 0, att: 0 } };
   for (const k of allKeys()) {
     const r = rec(k); if (!r || !r[0]) continue;
     const s = st[QMAP[k].q.s]; if (!s) continue;
-    s.q++; s.att += r[0]; s.w += r[1]; if (r[1]) s.wq++;
+    s.q++; s.att += r[0]; s.w += r[1]; s.u += r[4] || 0; if (r[1] || r[4]) s.wq++;
   }
-  for (const s of Object.values(st)) s.acc = s.att ? Math.round((s.att - s.w) / s.att * 100) : null;
+  // a guessed correct answer counts as not known
+  for (const s of Object.values(st)) s.acc = s.att ? Math.round(Math.max(0, s.att - s.w - s.u) / s.att * 100) : null;
   // weakest = lowest accuracy among subjects with enough answers to compare
   const cand = Object.entries(st).filter(([, v]) => v.att >= 5);
   let weak = 0;
@@ -418,7 +426,7 @@ function subjHTML() {
   return `<div class="subj"><div class="subj-h"><h3>과목별 오답</h3><span>과목을 누르면 그 과목 오답만 풀어요</span></div>
     ${[1, 2, 3].map(s => {
       const v = st[s];
-      const sub = v.q ? `틀린 횟수 <b>${v.w}</b>회 · 정답률 <b class="${v.acc < 60 ? 'low' : ''}">${v.acc}%</b> <span>(${v.q}문제 풀이)</span>` : '아직 푼 문제가 없어요';
+      const sub = v.q ? `틀린 횟수 <b>${v.w}</b>회${v.u ? ` · 잘 모름 <b>${v.u}</b>회` : ''} · 정답률 <b class="${v.acc < 60 ? 'low' : ''}">${v.acc}%</b> <span>(${v.q}문제 풀이)</span>` : '아직 푼 문제가 없어요';
       return `<button class="sj" data-wsec="${s}" aria-pressed="${wrongSec === s}" ${v.wq ? '' : 'disabled'}>
         <span class="sj-name">${SECN[s]}${weak === s ? '<em>가장 취약</em>' : ''}</span>
         <span class="sj-num"><b>${v.wq}</b>문제</span>
@@ -426,7 +434,7 @@ function subjHTML() {
         <span class="sj-sub">${sub}</span>
       </button>`;
     }).join('')}
-    <p class="note">정답률은 지금까지 푼 모든 기록 기준이에요. 정답률이 가장 낮은 과목이 가장 취약한 과목입니다.</p>
+    <p class="note">정답률은 지금까지 푼 모든 기록 기준이고, 찍어서 맞힌(잘 모름) 답은 맞힌 것으로 치지 않아요. 정답률이 가장 낮은 과목이 가장 취약한 과목입니다.</p>
   </div>`;
 }
 function renderHome() {
@@ -436,13 +444,13 @@ function renderHome() {
   for (const k of keys) { const r = rec(k); if (r && r[0]) { solved++; okLast += r[2] ? 1 : 0; } }
   const wAll = wrongKeys('all').length;
   if (wrongSec && !wrongKeys('all', wrongSec).length) wrongSec = 0;
-  const counts = {}; for (const m of ['all', 'recent', 'w2', 'w3']) counts[m] = wrongKeys(m, wrongSec).length;
+  const counts = {}; for (const m of ['all', 'recent', 'w2', 'w3', 'unsure']) counts[m] = wrongKeys(m, wrongSec).length;
   if (!counts[wrongMode]) wrongMode = 'all';
   const rate = solved ? Math.round(okLast / solved * 100) : 0;
   const item = s => {
     const ks = setKeys(s.id); const sess = S.ss[s.id];
     const picked = sess ? ks.filter(k => k in sess.picks).length : 0;
-    const wcount = ks.filter(k => { const r = rec(k); return r && r[1]; }).length;
+    const wcount = ks.filter(k => { const r = rec(k); return r && (r[1] || r[4]); }).length;
     let right = `<small>${s.count}문항</small>`;
     if (picked === ks.length && picked) {
       const sc = scoreOf(s.id); const pts = Math.round(sc.ok / sc.total * 100);
@@ -468,10 +476,10 @@ function renderHome() {
     </section>
     <section class="wrongnote" aria-labelledby="wn-h">
       <h2 id="wn-h">오답노트 <span class="count">${wAll}</span></h2>
-      ${wAll ? `<p>틀린 적 있는 문제를 많이 틀린 순서로 다시 풉니다. 맞혀도 틀린 횟수 기록은 남아요.</p>
+      ${wAll ? `<p>틀린 문제와 찍어서 맞힌(잘 모름) 문제를 많이 틀린 순서로 다시 풉니다. 맞혀도 기록은 남아요.</p>
       ${subjHTML()}
       <div class="chips" role="group" aria-label="오답 범위">
-        ${[['all', '전체'], ['recent', '최근에 틀림'], ['w2', '2회 이상'], ['w3', '3회 이상']].map(([m, l]) => `<button class="chip" data-wmode="${m}" aria-pressed="${wrongMode === m}" ${counts[m] ? '' : 'disabled'}>${l} <b>${counts[m]}</b></button>`).join('')}
+        ${[['all', '전체'], ['recent', '최근에 틀림·모름'], ['w2', '2회 이상'], ['w3', '3회 이상'], ['unsure', '잘 모름']].map(([m, l]) => `<button class="chip" data-wmode="${m}" aria-pressed="${wrongMode === m}" ${counts[m] ? '' : 'disabled'}>${l} <b>${counts[m]}</b></button>`).join('')}
       </div>
       ${topWrongHTML()}
       <div class="row-btns"><button class="btn" data-start="wrong">${wrongSec ? SECN[wrongSec] + ' ' : ''}오답 ${counts[wrongMode]}문제 풀기</button>${S.ss.wrong && S.ss.wrong.list && S.ss.wrong.list.length && Object.keys(S.ss.wrong.picks).length < S.ss.wrong.list.length ? `<button class="btn ghost" data-go="q-wrong">이어서</button>` : ''}</div>`
@@ -494,7 +502,7 @@ function notesHTML() {
   for (const k of allKeys()) {
     const q = QMAP[k].q; if (!q.k) continue;
     const t = byK[q.k] = byK[q.k] || { n: 0, w: 0 }; t.n++;
-    const r = rec(k); if (r && r[1]) t.w++;
+    const r = rec(k); if (r && (r[1] || r[4])) t.w++;
   }
   const pre = { 1: 'c1-', 2: 'x2-', 3: 'd3-' };
   const ids = s => Object.keys(DATA.cards).filter(k => k.startsWith(pre[s]) && byK[k]);
@@ -504,7 +512,7 @@ function notesHTML() {
     <p class="note">내가 많이 틀린 주제가 위로 와요. 누르면 펼쳐지고, 그 주제 문제만 모아 풀 수 있어요.</p>
     <div class="list">${list.map(k => {
       const t = byK[k];
-      return `<details class="nt"><summary><span class="t">${esc(DATA.cards[k].t)}</span><span class="nt-meta">${t.n}문제${t.w ? ` · <span class="w">내 오답 ${t.w}</span>` : ''}</span></summary>
+      return `<details class="nt"><summary><span class="t">${esc(DATA.cards[k].t)}</span><span class="nt-meta">${t.n}문제${t.w ? ` · <span class="w">틀림·모름 ${t.w}</span>` : ''}</span></summary>
         <div class="nt-body">${cardHTML(k)}<button class="btn soft" data-topic="${k}">이 주제 ${t.n}문제 풀기</button></div></details>`;
     }).join('')}</div>
   </section>`;
@@ -518,7 +526,7 @@ function topWrongHTML() {
   if (!ks.length) return '';
   return `<div class="topw"><h3>많이 틀린 문제${wrongSec ? ' · ' + SECN[wrongSec] : ''}</h3><ol>${ks.map(k => {
     const { q, sid } = QMAP[k]; const r = rec(k);
-    return `<li><button class="tw" data-wjump="${esc(k)}"><span class="tw-src">${esc(SETS[sid].title)} · ${q.n}번</span><span class="tw-q">${esc(snippet(q))}</span><span class="tw-n num">${r[1]}회</span></button></li>`;
+    return `<li><button class="tw" data-wjump="${esc(k)}"><span class="tw-src">${esc(SETS[sid].title)} · ${q.n}번</span><span class="tw-q">${esc(snippet(q))}</span><span class="tw-n num">${r[1] ? r[1] + '회' : ''}${r[1] && r[4] ? '<br>' : ''}${r[4] ? `<small>모름 ${r[4]}</small>` : ''}</span></button></li>`;
   }).join('')}</ol></div>`;
 }
 function passOf(sc) {
@@ -569,7 +577,7 @@ function renderQuiz(id) {
     <button class="grid-btn" data-sheet aria-label="문제 목록 열기"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>${sess.pos + 1}/${list.length}</button>
   </div><div class="progress"><i style="width:${done / list.length * 100}%"></i></div></header>
   <main class="wrap qmain">
-    <div class="qhead"><span class="qno">${q.n}.</span>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${showSrc ? `<span class="tag">${esc(SETS[sid].title)}</span>` : ''}${prevWrong && picked === null ? `<span class="wbadge">이전 오답 ${prevWrong}회</span>` : ''}</div>
+    <div class="qhead"><span class="qno">${q.n}.</span>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${showSrc ? `<span class="tag">${esc(SETS[sid].title)}</span>` : ''}${prevWrong && picked === null ? `<span class="wbadge">이전 오답 ${prevWrong}회</span>` : ''}${r && r[4] && picked === null ? `<span class="wbadge u">잘 모름 ${r[4]}회</span>` : ''}</div>
     <div class="stem">${blocks(q.stem)}</div>
     <ol class="choices">${q.ch.map((c, i) => {
       let cls = '';
@@ -584,12 +592,28 @@ function renderQuiz(id) {
   </div></nav>`;
   window.scrollTo(0, 0);
 }
-function afterHTML(k, q, picked) {
+function fbHTML(k, q, picked) {
   const r = rec(k) || [0, 0, 0, 0];
-  const ok = picked === q.a;
-  const fb = ok
-    ? `<div class="fb ok" role="status"><strong>정답입니다</strong><span>${r[1] ? `이 문제는 지금까지 ${r[1]}번 틀렸어요.` : '한 번도 틀리지 않은 문제예요.'}</span></div>`
-    : `<div class="fb bad" role="status"><strong>틀렸습니다 · ${r[1]}번째 오답</strong><span>정답은 ${MARK[q.a]}번입니다. 오답노트에 기록했어요.</span></div>`;
+  if (picked !== q.a)
+    return `<div class="fb bad" role="status"><strong>틀렸습니다 · ${r[1]}번째 오답</strong><span>정답은 ${MARK[q.a]}번입니다. 오답노트에 기록했어요.</span></div>`;
+  if ((ensureSess(curId).unsure || {})[k])
+    return `<div class="fb unsure" role="status"><strong>찍어서 맞힘 · 잘 모름 ${r[4] || 1}회</strong><span>점수는 정답으로 들어가지만, 오답노트에 넣어 다시 풀게 할게요.</span><button type="button" class="unsure-btn" data-unsure>표시 취소</button></div>`;
+  return `<div class="fb ok" role="status"><strong>정답입니다</strong><span>${r[1] ? `이 문제는 지금까지 ${r[1]}번 틀렸어요.` : '한 번도 틀리지 않은 문제예요.'}</span><button type="button" class="unsure-btn" data-unsure>찍어서 맞혔어요 (잘 모름)</button></div>`;
+}
+function toggleUnsure() {
+  const id = curId, list = sessList(id), sess = ensureSess(id);
+  const k = list[sess.pos]; const { q, sid } = QMAP[k];
+  if (sess.picks[k] !== q.a || !S.st[sid] || !S.st[sid][q.n]) return;
+  sess.unsure = sess.unsure || {};
+  const r = S.st[sid][q.n].slice();
+  if (sess.unsure[k]) { delete sess.unsure[k]; r[4] = Math.max(0, (r[4] || 0) - 1); r[2] = 1; }
+  else { sess.unsure[k] = true; r[4] = (r[4] || 0) + 1; r[2] = 0; }
+  r[3] = Date.now(); S.st[sid][q.n] = r; sess.u = Date.now(); persist();
+  const fb = app.querySelector('#after .fb'); if (fb) fb.outerHTML = fbHTML(k, q, sess.picks[k]);
+  app.querySelector('#after [data-unsure]')?.focus();
+}
+function afterHTML(k, q, picked) {
+  const fb = fbHTML(k, q, picked);
   const ex = q.e && q.e.length ? blocks(q.e) : '<p class="empty-expl">이 문제는 해설이 준비되지 않았어요.</p>';
   const memo = q.k && DATA.cards[q.k] ? `<section class="memo" aria-label="꼭 외울 것"><h3>꼭 외울 것 · <span>${esc(DATA.cards[q.k].t)}</span></h3>${cardHTML(q.k)}</section>` : '';
   return `${fb}${memo}<section class="expl" aria-label="풀이"><h3>풀이</h3>${ex}</section>`;
@@ -610,7 +634,7 @@ function pick(i) {
     b.disabled = true;
     b.classList.add(j === q.a ? 'correct' : (j === i ? 'wrong' : 'dim'));
   });
-  const badge = app.querySelector('.wbadge'); if (badge) badge.remove();
+  app.querySelectorAll('.wbadge').forEach(b => b.remove());
   const after = document.getElementById('after');
   after.innerHTML = afterHTML(k, q, i);
   const done = Object.keys(sess.picks).filter(x => list.includes(x)).length;
@@ -631,11 +655,11 @@ function openSheet() {
   const id = curId, list = sessList(id), sess = ensureSess(id);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="문제 목록">
-    <header><b>${esc(sessTitle(id))}</b><div class="legend"><span><i style="background:var(--ok)"></i>정답</span><span><i style="background:var(--bad)"></i>오답</span><span><i style="background:var(--rule)"></i>안 푼 문제</span></div>
+    <header><b>${esc(sessTitle(id))}</b><div class="legend"><span><i style="background:var(--ok)"></i>정답</span><span><i style="background:var(--bad)"></i>오답</span><span><i style="background:var(--memo-ink)"></i>잘 모름</span><span><i style="background:var(--rule)"></i>안 푼 문제</span></div>
       <button class="icon-btn" data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <div class="cells">${list.map((k, i) => {
       const q = QMAP[k].q; const p = sess.picks[k]; const r = rec(k);
-      const cls = p === undefined ? '' : (p === q.a ? 'ok' : 'bad');
+      const cls = p === undefined ? '' : (p !== q.a ? 'bad' : (sess.unsure || {})[k] ? 'unsure' : 'ok');
       const label = isSetSession(id) ? q.n : i + 1;
       return `<button class="cell ${cls} ${i === sess.pos ? 'cur' : ''}" data-jump="${i}" aria-label="${label}번${r && r[1] ? `, ${r[1]}번 틀림` : ''}">${label}${r && r[1] ? `<sup>${r[1]}</sup>` : ''}</button>`;
     }).join('')}</div>
@@ -649,7 +673,7 @@ function openSheet() {
     if (j) { sess.pos = +j.dataset.jump; sess.u = Date.now(); persist(); bg.remove(); renderQuiz(id); return; }
     if (e.target.closest('[data-reset]')) {
       const b = e.target.closest('[data-reset]');
-      if (b.dataset.armed) { sess.picks = {}; sess.pos = 0; sess.u = Date.now(); persist(); bg.remove(); renderQuiz(id); }
+      if (b.dataset.armed) { sess.picks = {}; sess.unsure = {}; sess.pos = 0; sess.u = Date.now(); persist(); bg.remove(); renderQuiz(id); }
       else { b.dataset.armed = '1'; b.textContent = '한 번 더 누르면 이번 풀이 기록을 지웁니다 (오답 횟수는 유지)'; }
     }
   });
@@ -668,7 +692,8 @@ function renderResult(id) {
   const exam = (SETS[id] && SETS[id].kind === 'exam') || id === 'random';
   const pass = exam ? passOf(sc) : pts >= 60;
   const secs = Object.entries(sc.sec).filter(([s]) => s !== '0');
-  const wrongs = list.filter(k => k in sess.picks && sess.picks[k] !== QMAP[k].q.a);
+  const unsureN = list.filter(k => (sess.unsure || {})[k] && sess.picks[k] === QMAP[k].q.a).length;
+  const wrongs = list.filter(k => k in sess.picks && (sess.picks[k] !== QMAP[k].q.a || (sess.unsure || {})[k]));
   const unanswered = sc.total - sc.done;
   document.title = '결과 · ' + sessTitle(id);
   app.innerHTML = `
@@ -680,10 +705,11 @@ function renderResult(id) {
     <section class="scorecard">
       <div class="bigscore"><b>${pts}</b><span>점 · ${sc.ok}/${sc.total} 정답</span>${exam || pts ? `<span class="verdict ${pass ? 'pass' : 'fail'}">${pass ? '합격권' : '불합격권'}</span>` : ''}</div>
       ${secs.length > 1 ? secs.map(([s, v]) => { const p = Math.round(v.ok / v.n * 100); return `<div class="secrow"><span>${SECN[s]}</span><span class="bar"><i class="${p < 40 ? 'low' : ''}" style="width:${p}%"></i></span><b>${p}점</b></div>`; }).join('') : ''}
+      ${unsureN ? `<p class="note">맞힌 문제 중 ${unsureN}문제는 찍어서 맞혔다고 표시했어요. 오답노트에서 다시 나와요.</p>` : ''}
       ${exam ? `<p class="note">합격 기준: 과목별 40점 이상, 평균 60점 이상${unanswered ? ` · 안 푼 ${unanswered}문항은 오답으로 계산` : ''}</p>` : (unanswered ? `<p class="note">안 푼 ${unanswered}문항은 오답으로 계산했어요.</p>` : '')}
     </section>
     <div class="btns">
-      ${wrongs.length ? `<button class="btn" data-retry>이번에 틀린 ${wrongs.length}문제 다시 풀기</button>` : ''}
+      ${wrongs.length ? `<button class="btn" data-retry>이번에 틀린${unsureN ? '·찍은' : ''} ${wrongs.length}문제 다시 풀기</button>` : ''}
       <button class="btn ghost" data-review>문제 다시 보기</button>
       ${isSetSession(id) || id === 'retry' || id === 'wrong' || id === 'topic' ? `<button class="btn ghost" data-restart>처음부터 다시 풀기</button>` : `<button class="btn ghost" data-start="random">새 랜덤 모의고사</button>`}
       <button class="btn ghost" data-go="">처음 화면</button>
@@ -693,7 +719,7 @@ function renderResult(id) {
     S.ss.retry = { list: wrongs, pos: 0, picks: {}, u: Date.now() }; persist(); location.hash = 'q-retry';
   });
   app.querySelector('[data-review]')?.addEventListener('click', () => { sess.pos = 0; persist(); location.hash = 'q-' + sessHash(id); });
-  app.querySelector('[data-restart]')?.addEventListener('click', () => { sess.picks = {}; sess.pos = 0; sess.u = Date.now(); persist(); location.hash = 'q-' + sessHash(id); });
+  app.querySelector('[data-restart]')?.addEventListener('click', () => { sess.picks = {}; sess.unsure = {}; sess.pos = 0; sess.u = Date.now(); persist(); location.hash = 'q-' + sessHash(id); });
   window.scrollTo(0, 0);
 }
 
@@ -716,6 +742,7 @@ app.addEventListener('click', e => {
   const t = e.target;
   const z = t.closest('[data-zoom]'); if (z) { zoom(z.dataset.zoom); return; }
   const p = t.closest('[data-pick]'); if (p && !p.disabled) { pick(+p.dataset.pick); return; }
+  if (t.closest('[data-unsure]')) { toggleUnsure(); return; }
   const m = t.closest('[data-move]'); if (m) { move(+m.dataset.move); return; }
   const g = t.closest('[data-go]'); if (g) { const to = g.dataset.go; if (location.hash.slice(1) === to) route(); else location.hash = to; return; }
   const st = t.closest('[data-start]'); if (st) { startSession(st.dataset.start); return; }
