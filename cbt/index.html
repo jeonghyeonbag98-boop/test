@@ -290,6 +290,43 @@ img.inl { height: 1.1em; width: auto; vertical-align: -0.15em; margin: 0 2px; }
 .more { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--rule); background: var(--sheet); }
 .more h4 { margin: 0; font-size: .82rem; color: var(--muted); letter-spacing: .02em; }
 kbd { font-family: var(--font-num); font-size: .8em; padding: 0 5px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; background: var(--sheet); white-space: nowrap; }
+
+/* ---------- comics & flashcards ---------- */
+.qbar .title span.plain { font-family: var(--font-body); }
+.deckbtns { display: grid; gap: 8px; }
+.deckbtns .btn b { font-family: var(--font-num); font-weight: 600; opacity: .8; }
+.toon { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.tp-b .toon { border-color: var(--memo-rule); }
+.toon-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toon-h h3 { margin: 0; font-size: 1.05rem; }
+.panels { display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: var(--paper); border: 2px solid var(--ink); }
+.panel { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.panel.r { flex-direction: row-reverse; }
+.chr { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.55rem; background: var(--sheet); border: 2px solid var(--ink); line-height: 1; }
+.bubble { position: relative; min-width: 0; max-width: 82%; background: var(--sheet); border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; }
+.panel .bubble::before { content: ""; position: absolute; top: 14px; left: -8px; width: 12px; height: 12px; background: var(--sheet); border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+.panel.r .bubble::before { left: auto; right: -8px; transform: rotate(-135deg); }
+.bubble b { display: block; font-size: .78rem; color: var(--omr); letter-spacing: .02em; }
+.bubble p { margin: 2px 0 0; font-size: .95rem; line-height: 1.55; white-space: pre-line; }
+.tkeys { display: grid; gap: 6px; }
+.tkeys h4 { margin: 0; font-size: .82rem; color: var(--muted); }
+.tkeys ul { margin: 0; padding-left: 1.15em; display: grid; gap: 4px; font-size: .92rem; line-height: 1.55; }
+.tip { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--memo); color: var(--ink); font-size: .93rem; line-height: 1.55; border: 1px solid var(--memo-rule); }
+.tip b { display: block; font-size: .76rem; color: var(--memo-ink); margin-bottom: 2px; }
+.fcm { padding-block: 18px; display: grid; gap: 14px; }
+.fc-card { width: 100%; min-height: 260px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; padding: 24px 18px; border-radius: 18px; border: 2px solid var(--rule); background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; box-shadow: var(--shadow); }
+.fc-card.open { border-color: var(--accent); }
+.fc-tp { font-size: .78rem; color: var(--muted); }
+.fc-front { font-size: 1.45rem; font-weight: 700; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
+.fc-back { font-size: 1.02rem; line-height: 1.6; padding-top: 14px; border-top: 1px dashed var(--rule); width: 100%; overflow-wrap: anywhere; }
+.fc-hint { font-size: .82rem; color: var(--faint); }
+.fc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc-btns .block { grid-column: 1 / -1; }
+.fc-btns .no { color: var(--bad); border-color: var(--bad); }
+.fc-btns .yes { background: var(--ok); color: #fff; }
+.fc-src { justify-self: center; font-size: .86rem; }
+.fc-done { justify-items: start; }
+.fc-done h2 { margin: 0; font-size: 1.3rem; }
 </style>
 
 <div id="app"><div class="wrap loading">문제를 불러오는 중…</div></div>
@@ -324,6 +361,11 @@ function mergeState(a, b) {
       o[n] = !ra ? rb : !rb ? ra : (ra[0] !== rb[0] ? (ra[0] > rb[0] ? ra : rb) : ((ra[3] || 0) >= (rb[3] || 0) ? ra : rb));
     }
     out.st[sid] = o;
+  }
+  const fa = a.fc || {}, fb = b.fc || {};
+  for (const id of new Set([...Object.keys(fa), ...Object.keys(fb)])) {
+    const x = fa[id], y = fb[id];
+    (out.fc = out.fc || {})[id] = !x ? y : !y ? x : ((x[2] || 0) >= (y[2] || 0) ? x : y);
   }
   for (const id of new Set([...Object.keys(a.ss || {}), ...Object.keys(b.ss || {})])) {
     const sa = (a.ss || {})[id], sb = (b.ss || {})[id];
@@ -676,6 +718,9 @@ function renderNotes() {
   let no = 0;
   app.innerHTML = `<main class="wrap home tabpage">
     <header class="brand"><h1>개념 정리</h1><p>시나공 핵심 요약 186개를 챕터별로 · 기출에서 뽑은 보충 포함</p></header>
+    <section class="card study" aria-labelledby="sd-h"><div class="card-h"><h2 id="sd-h">빨리 이해하고 외우기</h2><span>시험 전날 추천</span></div>
+      <div class="deckbtns"><button class="btn" data-go="toons">그림으로 이해하기 <b>${DATA.cx.toon.length}</b></button><button class="btn soft" data-go="flash">퀴즈 카드로 외우기 <b>${DATA.cx.fc.length}</b></button></div>
+      <p class="note">헷갈리는 개념은 그림 설명으로 이해하고, 퀴즈 카드로 떠올리는 연습을 하면 그냥 읽을 때보다 오래 남아요.</p></section>
     ${weakTp.length ? `<section class="card weakbox" aria-labelledby="wk-h"><div class="card-h"><h2 id="wk-h">부족한 개념 <span class="count num">${weakTp.length}</span></h2><span>정답률 60% 미만</span></div>
       <div class="chips">${weakTp.slice(0, 12).map(({ id, t }) => `<button class="chip bad" data-concept="${DATA.cx.tp[id].ch}" data-ctp="${id}">${esc(DATA.cx.tp[id].t)} <b>${t.acc}%</b></button>`).join('')}</div></section>` : ''}
     <div class="chips" role="group" aria-label="과목 선택">${[1, 2, 3].map(s => `<button class="chip" data-nsec="${s}" aria-pressed="${notesSec === s}">${SECN[s]}</button>`).join('')}</div>
@@ -692,6 +737,7 @@ function renderNotes() {
               <span class="tp-t">${esc(tp.t)}</span>${pill(ts)}
               <span class="tp-m">기출 ${ts.n}문제${ts.att ? ` · 틀리거나 모름 ${ts.wq} · 정답률 ${ts.acc}%` : ''}</span>
             </summary><div class="tp-b">
+              ${DATA.cx.toon.filter(t => t.tp.includes(id)).map(t => toonHTML(t, true)).join('')}
               ${tp.n.map(entryHTML).join('')}
               ${tp.x.length ? `<div class="more"><h4>더 알아두기</h4><ul>${tp.x.map(s => `<li>${termLine(s)}</li>`).join('')}</ul></div>` : ''}
               ${ts.n ? `<button class="btn soft block" data-practice="tp:${id}">이 개념 기출 ${ts.n}문제 풀기${ts.wq ? ` (틀린 것 먼저)` : ''}</button>` : ''}
@@ -705,6 +751,107 @@ function renderNotes() {
     if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
     noteFocus = null;
   }
+}
+/* ---- 그림으로 이해하기 (comic explainers) ---- */
+const toonKeys = t => t.tp.flatMap(id => TK[id] || []);
+function toonHTML(t, compact) {
+  const st = statsOf(toonKeys(t));
+  return `<article class="toon" id="toon-${t.id}">
+    <header class="toon-h"><h3>${esc(t.t)}</h3>${compact ? '' : pill(st)}</header>
+    <div class="panels">${t.p.map((p, i) => `<div class="panel ${i % 2 ? 'r' : ''}"><span class="chr" aria-hidden="true">${p.e}</span>
+      <div class="bubble"><b>${esc(p.n)}</b><p>${md(p.s)}</p></div></div>`).join('')}</div>
+    <div class="tkeys"><h4>핵심 정리</h4><ul>${t.k.map(x => `<li>${termLine(x)}</li>`).join('')}</ul></div>
+    <p class="tip"><b>외우는 법</b>${esc(t.tip)}</p>
+    ${compact ? '' : `<div class="wrow-b"><button class="btn ghost sm" data-concept="${DATA.cx.tp[t.tp[0]].ch}" data-ctp="${t.tp[0]}">개념 정리에서 보기</button>${toonKeys(t).length ? `<button class="btn soft sm" data-practice="tp:${t.tp[0]}">관련 기출 풀기</button>` : ''}</div>`}
+  </article>`;
+}
+let toonSec = 0;
+function renderToons() {
+  document.title = '그림으로 이해하기 · 컴활 1급 필기 CBT';
+  const subj = t => ({ c1: 1, x2: 2, d3: 3 })[t.tp[0].slice(0, 2)];
+  const rank = t => { const s = statsOf(toonKeys(t)); return s.att ? s.acc : 101; };
+  const list = DATA.cx.toon.filter(t => !toonSec || subj(t) === toonSec).slice().sort((a, b) => rank(a) - rank(b));
+  app.innerHTML = `${subHeader('그림으로 이해하기', `${list.length}개 · 내가 약한 것부터`)}
+  <main class="wrap home tabpage">
+    <div class="chips" role="group" aria-label="과목">${[0, 1, 2, 3].map(s => `<button class="chip" data-tsec="${s}" aria-pressed="${toonSec === s}">${s ? SSHORT[s] : '전체'}</button>`).join('')}</div>
+    <p class="note">자주 헷갈리는 개념을 캐릭터 대화로 풀었어요. 맨 아래 ‘외우는 법’만 기억해도 시험장에서 떠올리기 쉬워요.</p>
+    ${list.map(t => toonHTML(t)).join('')}
+  </main>${tabbar('notes')}`;
+}
+function subHeader(title, sub) {
+  return `<header class="qbar"><div class="wrap">
+    <button class="icon-btn" data-go="notes" aria-label="개념 정리로"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="title"><b>${esc(title)}</b><span class="plain">${esc(sub)}</span></div><span></span></div></header>`;
+}
+
+/* ---- 퀴즈 카드 (flashcards): S.fc[id] = [known 0/1, times seen, time] ---- */
+let FL = null;
+const fcState = id => (S.fc || {})[id] || null;
+function deckFor(kind) {
+  const cards = DATA.cx.fc;
+  const tAcc = {}; for (const id of Object.keys(DATA.cx.tp)) { const s = statsOf(TK[id] || []); tAcc[id] = s.att ? s.acc : 100; }
+  const pri = c => { const f = fcState(c.id); return f ? (f[0] ? 2 : 0) : 1; };   // missed, unseen, known
+  let pool = cards, n = 20, title = '';
+  if (kind === 'weak') { title = '부족한 개념 먼저'; pool = cards.slice().sort((a, b) => pri(a) - pri(b) || tAcc[a.tp] - tAcc[b.tp]); }
+  else if (kind === 'miss') { title = '몰랐던 카드'; pool = cards.filter(c => { const f = fcState(c.id); return f && !f[0]; }); n = 40; }
+  else { const s = +kind; title = SECN[s]; pool = shuffle(cards.filter(c => ({ c1: 1, x2: 2, d3: 3 })[c.tp.slice(0, 2)] === s)).sort((a, b) => pri(a) - pri(b)); }
+  return { title, deck: pool.slice(0, n).map(c => c.id), i: 0, open: false, ok: 0, no: 0, again: {} };
+}
+function renderFlash() {
+  document.title = '퀴즈 카드 · 컴활 1급 필기 CBT';
+  const byId = {}; for (const c of DATA.cx.fc) byId[c.id] = c;
+  if (!FL) {   // deck picker
+    const missN = DATA.cx.fc.filter(c => { const f = fcState(c.id); return f && !f[0]; }).length;
+    const knownN = DATA.cx.fc.filter(c => { const f = fcState(c.id); return f && f[0]; }).length;
+    app.innerHTML = `${subHeader('퀴즈 카드', `${DATA.cx.fc.length}장 · 아는 카드 ${knownN}장`)}
+    <main class="wrap home tabpage">
+      <section class="card"><div class="card-h"><h2>어떤 카드부터 볼까요?</h2><span>한 번에 20장</span></div>
+        <p class="note">용어를 보고 뜻을 먼저 떠올린 다음 카드를 뒤집어 확인하세요. 그냥 읽는 것보다 훨씬 오래 남아요.</p>
+        <div class="deckbtns">
+          <button class="btn" data-deck="weak">부족한 개념 먼저</button>
+          ${missN ? `<button class="btn soft" data-deck="miss">몰랐던 카드만 <b>${missN}</b></button>` : ''}
+          ${[1, 2, 3].map(s => `<button class="btn ghost" data-deck="${s}">${SECN[s]}</button>`).join('')}
+        </div></section>
+    </main>${tabbar('notes')}`;
+    return;
+  }
+  if (FL.i >= FL.deck.length) {
+    app.innerHTML = `${subHeader('퀴즈 카드', FL.title)}
+    <main class="wrap home tabpage"><section class="card fc-done">
+      <h2>${new Set(FL.deck).size}장 끝!</h2>
+      <p class="headline">알아요 <b class="num">${FL.ok}</b> · 몰라요 <b class="num">${FL.no}</b></p>
+      <p class="note">몰랐던 카드는 따로 모아 두었어요. 자기 전에 한 번 더 보면 좋아요.</p>
+      <div class="deckbtns">${FL.no ? `<button class="btn" data-deck="miss">몰랐던 카드 다시 보기</button>` : ''}
+        <button class="btn soft" data-deck="weak">다음 20장</button><button class="btn ghost" data-fl="reset">카드 묶음 고르기</button></div>
+    </section></main>${tabbar('notes')}`;
+    return;
+  }
+  const c = byId[FL.deck[FL.i]], tp = DATA.cx.tp[c.tp], f = fcState(c.id);
+  app.innerHTML = `${subHeader('퀴즈 카드 · ' + FL.title, `${FL.i + 1} / ${FL.deck.length}`)}
+  <div class="progress"><i style="width:${FL.i / FL.deck.length * 100}%"></i></div>
+  <main class="wrap fcm tabpage">
+    <button class="fc-card ${FL.open ? 'open' : ''}" data-fl="flip" aria-label="${FL.open ? '카드 앞면' : '뒤집어서 뜻 보기'}">
+      <span class="fc-tp">${esc(c.c || tp.t)}${f ? (f[0] ? ' · 알았던 카드' : ' · 몰랐던 카드') : ''}</span>
+      <span class="fc-front">${md(c.f)}</span>
+      ${FL.open ? `<span class="fc-back">${md(c.b)}</span>` : '<span class="fc-hint">뜻을 떠올려 보고 눌러서 확인</span>'}
+    </button>
+    <div class="fc-btns">${FL.open
+      ? `<button class="btn ghost no" data-fl="no">몰라요</button><button class="btn yes" data-fl="yes">알아요</button>`
+      : `<button class="btn block" data-fl="flip">뜻 보기</button>`}</div>
+    ${FL.open ? `<button class="linkbtn fc-src" data-concept="${tp.ch}" data-ctp="${c.tp}">개념 정리에서 이 부분 보기</button>` : ''}
+  </main>${tabbar('notes')}`;
+}
+function flashAct(a) {
+  if (a === 'reset') { FL = null; return renderFlash(); }
+  if (a === 'flip') { FL.open = !FL.open; return renderFlash(); }
+  const id = FL.deck[FL.i];
+  const prev = fcState(id) || [0, 0, 0];
+  S.fc = S.fc || {};
+  S.fc[id] = [a === 'yes' ? 1 : 0, prev[1] + 1, Date.now()];
+  persist();
+  if (a === 'yes') FL.ok++;
+  else { FL.no++; if (!FL.again[id]) { FL.again[id] = 1; FL.deck.splice(Math.min(FL.i + 5, FL.deck.length), 0, id); } }
+  FL.i++; FL.open = false; renderFlash();
 }
 function startPractice(spec) {
   const [kind, id] = spec.split(':');
@@ -924,6 +1071,8 @@ function route() {
   curId = null;
   if (h === 'stats') return renderStats();
   if (h === 'notes') return renderNotes();
+  if (h === 'toons') return renderToons();
+  if (h === 'flash') return renderFlash();
   renderHome();
 }
 window.addEventListener('hashchange', () => { route(); if (!location.hash.startsWith('#q-') && !noteFocus) window.scrollTo(0, 0); });
@@ -946,6 +1095,9 @@ app.addEventListener('click', e => {
   const cp = t.closest('[data-concept]');
   if (cp) { noteFocus = { ch: cp.dataset.concept, tp: cp.dataset.ctp || null }; if (location.hash === '#notes') renderNotes(); else location.hash = 'notes'; return; }
   const pr = t.closest('[data-practice]'); if (pr) { startPractice(pr.dataset.practice); return; }
+  const dk = t.closest('[data-deck]'); if (dk) { FL = deckFor(dk.dataset.deck); if (!FL.deck.length) FL = null; renderFlash(); window.scrollTo(0, 0); return; }
+  const fa = t.closest('[data-fl]'); if (fa) { flashAct(fa.dataset.fl); return; }
+  const ts = t.closest('[data-tsec]'); if (ts) { toonSec = +ts.dataset.tsec; renderToons(); return; }
   const ws = t.closest('[data-wsec]'); if (ws && !ws.disabled) { wrongSec = +ws.dataset.wsec; renderHome(); return; }
   if (t.closest('[data-sheet]')) { openSheet(); return; }
 });
