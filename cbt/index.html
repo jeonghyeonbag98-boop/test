@@ -22,6 +22,7 @@
   --bad: #d23d32;
   --bad-soft: #fde7e4;
   --memo: #fff6dc; --memo-ink: #7a4f00; --memo-rule: #f1d58f;
+  --warn: #e9a20f; --warn-soft: #fdf0d2; --warn-ink: #8a5a00;
   --shadow: 0 1px 2px rgba(20, 28, 60, .06), 0 4px 14px rgba(20, 28, 60, .05);
   --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -33,6 +34,7 @@
     --accent: #7f9bff; --accent-ink: #0d1220; --accent-soft: #232c4a; --omr: #f07da0; --omr-soft: #3a2230;
     --ok: #4fcf93; --ok-soft: #173a2a; --bad: #ff7b6e; --bad-soft: #432220;
     --memo: #2c2615; --memo-ink: #f2c866; --memo-rule: #4d4122;
+    --warn: #fbb315; --warn-soft: #3a2f12; --warn-ink: #f5c95e;
     --shadow: 0 1px 2px rgba(0,0,0,.3); --img-filter: brightness(.92); color-scheme: dark;
   }
 }
@@ -41,6 +43,7 @@
   --accent: #7f9bff; --accent-ink: #0d1220; --accent-soft: #232c4a; --omr: #f07da0; --omr-soft: #3a2230;
   --ok: #4fcf93; --ok-soft: #173a2a; --bad: #ff7b6e; --bad-soft: #432220;
   --memo: #2c2615; --memo-ink: #f2c866; --memo-rule: #4d4122;
+  --warn: #fbb315; --warn-soft: #3a2f12; --warn-ink: #f5c95e;
   --shadow: 0 1px 2px rgba(0,0,0,.3); --img-filter: brightness(.92); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -84,22 +87,6 @@ button { font: inherit; color: inherit; }
 .btn.block { width: 100%; }
 .row-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
-.subj { display: grid; gap: 6px; }
-.subj-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.subj-h h3 { margin: 0; font-size: .82rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
-.subj-h span { font-size: .76rem; color: var(--faint); }
-.sj { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; text-align: left; border: 1px solid transparent; background: var(--paper); border-radius: 12px; padding: 10px 12px; cursor: pointer; color: var(--ink); font: inherit; }
-.sj[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-.sj:disabled { cursor: default; }
-.sj-name { font-weight: 600; font-size: .95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.sj-name em { font-style: normal; font-size: .72rem; font-weight: 700; color: var(--bad); background: var(--bad-soft); border-radius: 6px; padding: 1px 7px; }
-.sj-num { font-size: .85rem; color: var(--muted); white-space: nowrap; }
-.sj-num b { font-family: var(--font-num); font-size: 1.15rem; color: var(--bad); font-weight: 700; margin-right: 2px; }
-.sj .bar { grid-column: 1 / -1; max-width: none; height: 8px; }
-.sj .bar i { background: var(--bad); }
-.sj-sub { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
-.sj-sub b { font-family: var(--font-num); font-weight: 600; color: var(--ink); }
-.sj-sub b.low { color: var(--bad); }
 .topw { display: grid; gap: 6px; }
 .topw h3 { margin: 0; font-size: .82rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
 .topw ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -178,24 +165,6 @@ img.inl { height: 1.1em; width: auto; vertical-align: -0.15em; margin: 0 2px; }
 .fb.unsure { background: var(--memo); color: var(--memo-ink); border: 1px solid var(--memo-rule); }
 .unsure-btn { justify-self: start; margin-top: 8px; border: 1px solid var(--memo-rule); background: var(--sheet); color: var(--memo-ink); border-radius: 999px; padding: 8px 14px; min-height: 40px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .fb.unsure .unsure-btn { background: transparent; color: var(--muted); border-color: var(--rule); }
-.memo { background: var(--memo); border: 1px solid var(--memo-rule); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; }
-.memo h3 { margin: 0; font-size: .85rem; color: var(--memo-ink); letter-spacing: .02em; }
-.memo h3 span { color: var(--ink); font-weight: 700; }
-.memo ul, .nt ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: .92rem; line-height: 1.55; }
-.memo li::marker, .nt li::marker { color: var(--memo-ink); }
-.memo b, .nt b { color: var(--memo-ink); font-weight: 700; }
-.nt { border-top: 1px solid var(--rule); }
-.nt:first-child { border-top: 0; }
-.nt summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 12px 14px; min-height: 52px; }
-.nt summary::-webkit-details-marker { display: none; }
-.nt summary .t { font-weight: 600; font-size: .95rem; }
-.nt-meta { grid-column: 1; font-size: .78rem; color: var(--muted); }
-.nt-meta .w { color: var(--bad); font-weight: 600; }
-.nt summary::after { content: '＋'; grid-row: 1 / span 2; grid-column: 2; color: var(--faint); font-size: 1rem; }
-.nt[open] summary::after { content: '－'; }
-.nt[open] summary { background: var(--memo); }
-.nt-body { padding: 4px 14px 14px; display: grid; gap: 12px; background: var(--memo); }
-.notes .chips { margin-bottom: 2px; }
 .expl { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; font-size: .95rem; }
 .expl h3 { margin: 0; font-size: .85rem; color: var(--accent); letter-spacing: .04em; }
 .expl .box { background: var(--paper); }
@@ -244,6 +213,83 @@ img.inl { height: 1.1em; width: auto; vertical-align: -0.15em; margin: 0 2px; }
 .btns { display: grid; gap: 8px; }
 .loading { padding: 40px 0; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- tabs ---------- */
+.tabpage { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--sheet); border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabbar .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabbar button { display: grid; justify-items: center; gap: 3px; padding: 8px 4px 9px; min-height: 58px; border: 0; background: none; color: var(--muted); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
+.tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar button[aria-current="page"] { color: var(--accent); }
+.linkbtn { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.card.empty { justify-items: start; }
+.card.empty p { margin: 0; color: var(--muted); }
+.card-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 1.02rem; display: flex; align-items: center; gap: 6px; }
+.card-h h2 .count { color: var(--bad); }
+.card-h span { color: var(--faint); font-size: .78rem; }
+.headline { margin: 0; font-size: .98rem; }
+.headline b { font-size: 1.15rem; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpis .stat b small { font-size: .78rem; color: var(--faint); font-weight: 500; margin-left: 2px; }
+.pill { display: inline-flex; align-items: center; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn-ink); border-color: transparent; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.pill.none { color: var(--faint); }
+.brow { display: grid; gap: 6px; }
+.brow-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brow-t { font-weight: 600; font-size: .95rem; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.brow-t small { color: var(--faint); font-weight: 500; font-size: .76rem; margin-left: 4px; }
+.brow-h b { font-size: 1rem; min-width: 3.2em; text-align: right; }
+.track { position: relative; height: 10px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); overflow: hidden; }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--faint); }
+.track i.bad { background: var(--bad); } .track i.warn { background: var(--warn); } .track i.ok { background: var(--ok); }
+.track .tick { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--ink); opacity: .28; }
+.brow-s { font-size: .78rem; color: var(--muted); }
+.legend-ticks { font-size: .74rem; }
+.wrow { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.card-h + .wrow { border-top: 0; padding-top: 0; }
+.wrow-b { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.sm { min-height: 38px; padding: 8px 12px; font-size: .86rem; border-radius: 10px; }
+.tlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.trow { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; border: 0; background: var(--paper); border-radius: 10px; padding: 10px 12px; cursor: pointer; color: var(--ink); font: inherit; min-height: 52px; }
+.trow-t { font-weight: 600; font-size: .92rem; display: grid; gap: 1px; min-width: 0; }
+.trow-t small, .trow-n small { color: var(--muted); font-size: .74rem; font-weight: 500; }
+.trow-n { text-align: right; display: grid; font-size: .8rem; color: var(--muted); }
+.trow-n b { color: var(--bad); font-size: 1.05rem; }
+.chip.bad { border-color: transparent; background: var(--bad-soft); color: var(--bad); }
+.chaps { display: grid; gap: 8px; }
+.chap { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.chap > summary, .tp > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.chap > summary::-webkit-details-marker, .tp > summary::-webkit-details-marker { display: none; }
+.chap > summary { padding: 14px 16px; min-height: 56px; }
+.chap-no { color: var(--omr); font-weight: 700; font-size: .86rem; }
+.chap-t { font-weight: 700; font-size: 1rem; }
+.chap-m, .tp-m { flex-basis: 100%; font-size: .78rem; color: var(--muted); }
+.chap[open] > summary { border-bottom: 1px solid var(--rule); }
+.chap-b { display: grid; }
+.tp { border-top: 1px solid var(--rule); }
+.tp:first-child { border-top: 0; }
+.tp > summary { padding: 12px 16px; min-height: 52px; }
+.tp-t { font-weight: 600; font-size: .95rem; }
+.tp[open] > summary { background: var(--paper); }
+.tp-b { padding: 4px 16px 16px; display: grid; gap: 12px; background: var(--paper); }
+.ent { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+.ent h4 { margin: 0; font-size: .95rem; display: flex; gap: 8px; align-items: baseline; }
+.ent .no { flex: none; font-size: .74rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
+.ent ul, .more ul { margin: 0; padding-left: 1.15em; display: grid; gap: 5px; font-size: .93rem; line-height: 1.6; }
+.ent p { margin: 0; font-size: .93rem; line-height: 1.6; }
+.ent .ent-sub { font-weight: 700; font-size: .86rem; color: var(--ok); margin-top: 4px; }
+.ent b, .more b { font-weight: 700; }
+.ent .fig { justify-self: start; }
+.code { margin: 0; padding: 8px 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; font-family: var(--font-num); font-size: .84rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fixnote { font-size: .8rem !important; color: var(--warn-ink); background: var(--warn-soft); border-radius: 8px; padding: 6px 10px; }
+.more { display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--rule); background: var(--sheet); }
+.more h4 { margin: 0; font-size: .82rem; color: var(--muted); letter-spacing: .02em; }
+kbd { font-family: var(--font-num); font-size: .8em; padding: 0 5px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 5px; background: var(--sheet); white-space: nowrap; }
 </style>
 
 <div id="app"><div class="wrap loading">문제를 불러오는 중…</div></div>
@@ -360,12 +406,6 @@ function blocks(bs, inChoice) {
     return `<p>${rich(b.s)}</p>`;
   }).join('');
 }
-const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-function cardHTML(k, cls) {
-  const c = DATA.cards && DATA.cards[k]; if (!c) return '';
-  return `<ul>${c.b.map(x => `<li>${md(x)}</li>`).join('')}</ul>`;
-}
-function topicKeys(k) { return allKeys().filter(x => QMAP[x].q.k === k); }
 const key = (sid, n) => sid + ':' + n;
 function rec(k) { const i = k.lastIndexOf(':'); return ((S.st[k.slice(0, i)] || {})[k.slice(i + 1)]) || null; }
 const sessHash = id => id.replace(/_/g, '-');
@@ -386,7 +426,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function sessTitle(id) {
   if (SETS[id]) return SETS[id].title;
   if (id === 'wrong') { const s = (S.ss.wrong || {}).sec; return s ? '오답노트 · ' + SECN[s] : '오답노트'; }
-  if (id === 'topic') { const k = (S.ss.topic || {}).k; return k && DATA.cards[k] ? '주제 · ' + DATA.cards[k].t : '주제별 문제'; }
+  if (id === 'topic') return (S.ss.topic || {}).title || '개념별 문제';
   if (id === 'random') return '랜덤 모의고사';
   if (id === 'retry') return '틀린 문제 다시 풀기';
   return '문제 풀기';
@@ -404,43 +444,80 @@ function scoreOf(id) {
 
 /* ---------------- views ---------------- */
 let wrongMode = 'all', wrongSec = 0;
-/* per-subject totals over every question ever answered */
-function subjStats() {
-  const st = { 1: { q: 0, w: 0, u: 0, wq: 0, att: 0 }, 2: { q: 0, w: 0, u: 0, wq: 0, att: 0 }, 3: { q: 0, w: 0, u: 0, wq: 0, att: 0 } };
-  for (const k of allKeys()) {
+const SSHORT = { 1: '컴퓨터 일반', 2: '스프레드시트', 3: '데이터베이스' };
+/* totals for any set of question keys; a guessed correct answer counts as not known */
+function statsOf(keys) {
+  const t = { n: keys.length, q: 0, att: 0, w: 0, u: 0, wq: 0, acc: null };
+  for (const k of keys) {
     const r = rec(k); if (!r || !r[0]) continue;
-    const s = st[QMAP[k].q.s]; if (!s) continue;
-    s.q++; s.att += r[0]; s.w += r[1]; s.u += r[4] || 0; if (r[1] || r[4]) s.wq++;
+    t.q++; t.att += r[0]; t.w += r[1]; t.u += r[4] || 0; if (r[1] || r[4]) t.wq++;
   }
-  // a guessed correct answer counts as not known
-  for (const s of Object.values(st)) s.acc = s.att ? Math.round(Math.max(0, s.att - s.w - s.u) / s.att * 100) : null;
-  // weakest = lowest accuracy among subjects with enough answers to compare
+  if (t.att) t.acc = Math.round(Math.max(0, t.att - t.w - t.u) / t.att * 100);
+  return t;
+}
+const TK = {}, CK = {};   // topic -> keys, chapter -> keys (filled at boot)
+function indexConcepts() {
+  if (!DATA.cx) return;
+  for (const k of allKeys()) { const t = QMAP[k].q.k; if (t) (TK[t] = TK[t] || []).push(k); }
+  for (const c of DATA.cx.ch) CK[c.id] = c.tp.flatMap(t => TK[t] || []);
+}
+function subjKeys(s) { return allKeys().filter(k => QMAP[k].q.s === s); }
+function subjStats() {
+  const st = {}; for (const s of [1, 2, 3]) st[s] = statsOf(subjKeys(s));
   const cand = Object.entries(st).filter(([, v]) => v.att >= 5);
   let weak = 0;
   if (cand.length >= 2) { cand.sort((a, b) => a[1].acc - b[1].acc); if (cand[0][1].acc < cand[1][1].acc) weak = +cand[0][0]; }
   return { st, weak };
 }
-function subjHTML() {
-  const { st, weak } = subjStats();
-  const total = st[1].wq + st[2].wq + st[3].wq;
-  return `<div class="subj"><div class="subj-h"><h3>과목별 오답</h3><span>과목을 누르면 그 과목 오답만 풀어요</span></div>
-    ${[1, 2, 3].map(s => {
-      const v = st[s];
-      const sub = v.q ? `틀린 횟수 <b>${v.w}</b>회${v.u ? ` · 잘 모름 <b>${v.u}</b>회` : ''} · 정답률 <b class="${v.acc < 60 ? 'low' : ''}">${v.acc}%</b> <span>(${v.q}문제 풀이)</span>` : '아직 푼 문제가 없어요';
-      return `<button class="sj" data-wsec="${s}" aria-pressed="${wrongSec === s}" ${v.wq ? '' : 'disabled'}>
-        <span class="sj-name">${SECN[s]}${weak === s ? '<em>가장 취약</em>' : ''}</span>
-        <span class="sj-num"><b>${v.wq}</b>문제</span>
-        <span class="bar" aria-hidden="true"><i style="width:${total ? v.wq / total * 100 : 0}%"></i></span>
-        <span class="sj-sub">${sub}</span>
-      </button>`;
-    }).join('')}
-    <p class="note">정답률은 지금까지 푼 모든 기록 기준이고, 찍어서 맞힌(잘 모름) 답은 맞힌 것으로 치지 않아요. 정답률이 가장 낮은 과목이 가장 취약한 과목입니다.</p>
-  </div>`;
+/* status of a topic/chapter from its accuracy */
+function level(t) {
+  if (!t.att) return { c: 'none', l: '안 풀어 봄' };
+  if (t.acc < 60) return { c: 'bad', l: '부족' };
+  if (t.acc < 80) return { c: 'warn', l: '보통' };
+  return { c: 'ok', l: '좋음' };
 }
+const pill = t => { const v = level(t); return `<span class="pill ${v.c}">${v.l}</span>`; };
+function scoreLevel(p) {
+  if (p < 40) return { c: 'bad', l: '과락 위험' };
+  if (p < 60) return { c: 'warn', l: '합격선 아래' };
+  return { c: 'ok', l: '합격권' };
+}
+
+/* ---- shared shell ---- */
+function tabbar(cur) {
+  const T = [['', '문제 풀기', '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/>'],
+             ['stats', '약점 분석', '<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+             ['notes', '개념 정리', '<path d="M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>']];
+  return `<nav class="tabbar" aria-label="메뉴"><div class="wrap">${T.map(([h, l, d]) =>
+    `<button data-go="${h}" ${cur === h ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${l}</span></button>`).join('')}</div></nav>`;
+}
+const kbd = s => s.replace(/\[(Ctrl|Alt|Shift|Enter|Esc|Tab|PgUp|PgDn|Home|End|Delete|PrintScreen|Space|⊞|↓|↑|F\d{1,2}|;)\]/g, '<kbd>$1</kbd>');
+const md = s => kbd(esc(s)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+function termLine(s) {           // "용어 : 설명" -> bold term
+  const i = s.indexOf(' : ');
+  return i > 0 && i <= 40 ? `<b>${kbd(esc(s.slice(0, i)))}</b> : ${md(s.slice(i + 3))}` : md(s);
+}
+function entryHTML(n) {
+  const e = DATA.cx.it[n]; if (!e) return '';
+  const body = []; let ul = [];
+  const flush = () => { if (ul.length) { body.push(`<ul>${ul.join('')}</ul>`); ul = []; } };
+  for (const b of e.b) {
+    if (b.k === 'li') { ul.push(`<li>${md(b.s)}</li>`); continue; }
+    flush();
+    if (b.k === 'h') body.push(`<p class="ent-sub">${md(b.s)}</p>`);
+    else if (b.k === 'code') body.push(`<pre class="code">${esc(b.s)}</pre>`);
+    else if (b.k === 'img') body.push(`<button type="button" class="fig" data-zoom="${esc(b.src)}" aria-label="그림 크게 보기"><img src="${esc(b.src)}" alt="${esc(e.t)} 그림" loading="lazy"></button>`);
+    else body.push(`<p>${md(b.s)}</p>`);
+  }
+  flush();
+  return `<article class="ent"><h4><span class="no num">${n}</span>${md(e.t)}</h4>${body.join('')}${(e.note || []).map(x => `<p class="fixnote">고친 부분 · ${esc(x)}</p>`).join('')}</article>`;
+}
+
+/* ---- tab 1: 문제 풀기 ---- */
 function renderHome() {
   document.title = '컴활 1급 필기 CBT';
   const keys = allKeys();
-  let solved = 0, tries = 0, okLast = 0;
+  let solved = 0, okLast = 0;
   for (const k of keys) { const r = rec(k); if (r && r[0]) { solved++; okLast += r[2] ? 1 : 0; } }
   const wAll = wrongKeys('all').length;
   if (wrongSec && !wrongKeys('all', wrongSec).length) wrongSec = 0;
@@ -466,8 +543,9 @@ function renderHome() {
       <span class="meta"><span class="bar"><i style="width:${ks.length ? picked / ks.length * 100 : 0}%"></i></span>${wcount ? `<span class="w">오답 ${wcount}</span>` : ''}</span>
     </button>`;
   };
+  const secCount = s => wrongKeys('all', s).length;
   const exams = DATA.sets.filter(s => s.kind === 'exam'), topics = DATA.sets.filter(s => s.kind === 'topic');
-  app.innerHTML = `<main class="wrap home">
+  app.innerHTML = `<main class="wrap home tabpage">
     <header class="brand"><h1>컴활 1급 <em>필기</em> CBT</h1><p>2023–2026 상시 기출 9회분 + 유형별 문제 · 총 ${keys.length}문항</p></header>
     <section class="summary" aria-label="학습 현황">
       <div class="stat"><b>${solved}</b><span>푼 문제</span></div>
@@ -476,46 +554,24 @@ function renderHome() {
     </section>
     <section class="wrongnote" aria-labelledby="wn-h">
       <h2 id="wn-h">오답노트 <span class="count">${wAll}</span></h2>
-      ${wAll ? `<p>틀린 문제와 찍어서 맞힌(잘 모름) 문제를 많이 틀린 순서로 다시 풉니다. 맞혀도 기록은 남아요.</p>
-      ${subjHTML()}
+      ${wAll ? `<p>틀린 문제와 찍어서 맞힌(잘 모름) 문제를 많이 틀린 순서로 다시 풉니다. 어디가 약한지는 <button class="linkbtn" data-go="stats">약점 분석</button>에서 볼 수 있어요.</p>
+      <div class="chips" role="group" aria-label="과목">
+        ${[0, 1, 2, 3].map(s => `<button class="chip" data-wsec="${s}" aria-pressed="${wrongSec === s}" ${s && !secCount(s) ? 'disabled' : ''}>${s ? SSHORT[s] : '전 과목'} <b>${s ? secCount(s) : wAll}</b></button>`).join('')}
+      </div>
       <div class="chips" role="group" aria-label="오답 범위">
         ${[['all', '전체'], ['recent', '최근에 틀림·모름'], ['w2', '2회 이상'], ['w3', '3회 이상'], ['unsure', '잘 모름']].map(([m, l]) => `<button class="chip" data-wmode="${m}" aria-pressed="${wrongMode === m}" ${counts[m] ? '' : 'disabled'}>${l} <b>${counts[m]}</b></button>`).join('')}
       </div>
       ${topWrongHTML()}
-      <div class="row-btns"><button class="btn" data-start="wrong">${wrongSec ? SECN[wrongSec] + ' ' : ''}오답 ${counts[wrongMode]}문제 풀기</button>${S.ss.wrong && S.ss.wrong.list && S.ss.wrong.list.length && Object.keys(S.ss.wrong.picks).length < S.ss.wrong.list.length ? `<button class="btn ghost" data-go="q-wrong">이어서</button>` : ''}</div>`
+      <div class="row-btns"><button class="btn" data-start="wrong">${wrongSec ? SSHORT[wrongSec] + ' ' : ''}오답 ${counts[wrongMode]}문제 풀기</button>${S.ss.wrong && S.ss.wrong.list && S.ss.wrong.list.length && Object.keys(S.ss.wrong.picks).length < S.ss.wrong.list.length ? `<button class="btn ghost" data-go="q-wrong">이어서</button>` : ''}</div>`
       : `<p>아직 틀린 문제가 없어요. 문제를 풀다 틀리면 여기에 모이고, 몇 번 틀렸는지도 함께 기록됩니다.</p>`}
     </section>
-    ${notesHTML()}
     <section class="group"><div class="group-head"><h2>회차별 기출문제</h2><span>60문항 · 과목별 20문항</span></div><div class="list">${exams.map(item).join('')}</div></section>
     <section class="group"><div class="group-head"><h2>랜덤 모의고사</h2><span>9회분에서 과목별 20문항</span></div>
       <div class="row-btns"><button class="btn soft" data-start="random">새 모의고사 60문항</button>${S.ss.random && S.ss.random.list && Object.keys(S.ss.random.picks).length < S.ss.random.list.length ? `<button class="btn ghost" data-go="q-random">이어서</button>` : ''}</div></section>
     <section class="group"><div class="group-head"><h2>유형별 집중 문제</h2><span>시나공 해설 포함</span></div><div class="list">${topics.map(item).join('')}</div></section>
-    <footer class="foot"><span class="sync"></span><span>출처: 시나공 컴퓨터활용능력 1급 필기 기출·유형 자료 (개인 학습용)</span></footer>
-  </main>`;
+    <footer class="foot"><span class="sync"></span><span>출처: 시나공 컴퓨터활용능력 1급 필기 기출·유형·핵심 요약 자료 (개인 학습용)</span></footer>
+  </main>${tabbar('')}`;
   syncLabel(app.querySelector('.sync'));
-}
-let notesSec = 0;
-function notesHTML() {
-  if (!DATA.cards) return '';
-  if (!notesSec) notesSec = subjStats().weak || 1;
-  const byK = {};
-  for (const k of allKeys()) {
-    const q = QMAP[k].q; if (!q.k) continue;
-    const t = byK[q.k] = byK[q.k] || { n: 0, w: 0 }; t.n++;
-    const r = rec(k); if (r && (r[1] || r[4])) t.w++;
-  }
-  const pre = { 1: 'c1-', 2: 'x2-', 3: 'd3-' };
-  const ids = s => Object.keys(DATA.cards).filter(k => k.startsWith(pre[s]) && byK[k]);
-  const list = ids(notesSec).sort((a, b) => byK[b].w - byK[a].w || byK[b].n - byK[a].n);
-  return `<section class="group notes" aria-labelledby="nt-h"><div class="group-head"><h2 id="nt-h">핵심 암기 노트</h2><span>주제별로 꼭 외울 것</span></div>
-    <div class="chips" role="group" aria-label="과목 선택">${[1, 2, 3].map(s => `<button class="chip" data-nsec="${s}" aria-pressed="${notesSec === s}">${SECN[s]} <b>${ids(s).length}</b></button>`).join('')}</div>
-    <p class="note">내가 많이 틀린 주제가 위로 와요. 누르면 펼쳐지고, 그 주제 문제만 모아 풀 수 있어요.</p>
-    <div class="list">${list.map(k => {
-      const t = byK[k];
-      return `<details class="nt"><summary><span class="t">${esc(DATA.cards[k].t)}</span><span class="nt-meta">${t.n}문제${t.w ? ` · <span class="w">틀림·모름 ${t.w}</span>` : ''}</span></summary>
-        <div class="nt-body">${cardHTML(k)}<button class="btn soft" data-topic="${k}">이 주제 ${t.n}문제 풀기</button></div></details>`;
-    }).join('')}</div>
-  </section>`;
 }
 function snippet(q) {
   const b = q.stem.find(x => x.t === 'p' || x.t === 'box');
@@ -524,10 +580,143 @@ function snippet(q) {
 function topWrongHTML() {
   const ks = wrongKeys('all', wrongSec).slice(0, 5);
   if (!ks.length) return '';
-  return `<div class="topw"><h3>많이 틀린 문제${wrongSec ? ' · ' + SECN[wrongSec] : ''}</h3><ol>${ks.map(k => {
+  return `<div class="topw"><h3>많이 틀린 문제${wrongSec ? ' · ' + SSHORT[wrongSec] : ''}</h3><ol>${ks.map(k => {
     const { q, sid } = QMAP[k]; const r = rec(k);
     return `<li><button class="tw" data-wjump="${esc(k)}"><span class="tw-src">${esc(SETS[sid].title)} · ${q.n}번</span><span class="tw-q">${esc(snippet(q))}</span><span class="tw-n num">${r[1] ? r[1] + '회' : ''}${r[1] && r[4] ? '<br>' : ''}${r[4] ? `<small>모름 ${r[4]}</small>` : ''}</span></button></li>`;
   }).join('')}</ol></div>`;
+}
+
+/* ---- tab 2: 약점 분석 ---- */
+function barRow(label, sub, val, lv, extra) {
+  return `<div class="brow">
+    <div class="brow-h"><span class="brow-t">${label}</span><span class="pill ${lv.c}">${lv.l}</span><b class="num">${val === null ? '–' : val + (extra || '')}</b></div>
+    <div class="track" role="img" aria-label="${esc(label.replace(/<[^>]+>/g, ''))} ${val === null ? '기록 없음' : val}">
+      ${val === null ? '' : `<i class="${lv.c}" style="width:${Math.max(val, 1.5)}%"></i>`}<span class="tick" style="left:40%"></span><span class="tick" style="left:60%"></span>
+    </div>
+    ${sub ? `<div class="brow-s">${sub}</div>` : ''}
+  </div>`;
+}
+function renderStats() {
+  document.title = '약점 분석 · 컴활 1급 필기 CBT';
+  const all = statsOf(allKeys());
+  if (!all.q) {
+    app.innerHTML = `<main class="wrap home tabpage"><header class="brand"><h1>약점 분석</h1></header>
+      <section class="card empty"><p>아직 푼 문제가 없어요. 문제를 풀면 과목·챕터·개념별로 어디가 약한지 여기서 바로 보여 줘요.</p>
+      <button class="btn" data-go="">문제 풀러 가기</button></section></main>${tabbar('stats')}`;
+    return;
+  }
+  const { st } = subjStats();
+  const have = [1, 2, 3].filter(s => st[s].att);
+  const avg = have.length ? Math.round(have.reduce((a, s) => a + st[s].acc, 0) / have.length) : null;
+  const fails = have.filter(s => st[s].acc < 40);
+  const verdict = avg === null ? '' : fails.length ? `${fails.map(s => SSHORT[s]).join('·')} 과락 위험` : avg >= 60 ? '합격권이에요' : `합격까지 평균 ${60 - avg}점 더`;
+  // chapters
+  const chs = DATA.cx.ch.map(c => ({ c, t: statsOf(CK[c.id] || []) }));
+  const weakCh = chs.filter(x => x.t.att >= 3).sort((a, b) => a.t.acc - b.t.acc || b.t.wq - a.t.wq).slice(0, 6);
+  const untouched = chs.filter(x => !x.t.att);
+  // topics
+  const tps = Object.keys(DATA.cx.tp).map(id => ({ id, t: statsOf(TK[id] || []) })).filter(x => x.t.wq)
+    .sort((a, b) => b.t.wq - a.t.wq || a.t.acc - b.t.acc).slice(0, 8);
+  // exam scores
+  const exams = DATA.sets.filter(s => s.kind === 'exam').map(s => {
+    const sess = S.ss[s.id]; const ks = setKeys(s.id);
+    if (!sess || ks.some(k => !(k in sess.picks))) return null;
+    const sc = scoreOf(s.id); return { s, pts: Math.round(sc.ok / sc.total * 100), pass: passOf(sc), sec: sc.sec };
+  }).filter(Boolean);
+  const chName = id => { const c = DATA.cx.ch.find(x => x.id === id); return c ? c.t : ''; };
+  app.innerHTML = `<main class="wrap home tabpage">
+    <header class="brand"><h1>약점 분석</h1><p>지금까지 푼 기록으로 약한 곳을 찾아요</p></header>
+    <section class="kpis" aria-label="전체 기록">
+      <div class="stat"><b>${all.q}<small>/${all.n}</small></b><span>푼 문제</span></div>
+      <div class="stat"><b>${all.acc}%</b><span>정답률</span></div>
+      <div class="stat hot"><b>${all.wq}</b><span>틀린·모르는 문제</span></div>
+      <div class="stat"><b>${all.u}</b><span>찍어서 맞힘</span></div>
+    </section>
+    <section class="card" aria-labelledby="sc-h">
+      <div class="card-h"><h2 id="sc-h">과목별 예상 점수</h2><span class="legend-ticks">눈금: 40점 과락 · 60점 합격</span></div>
+      ${avg === null ? '' : `<p class="headline">지금 정답률이면 평균 <b class="num">${avg}점</b> · ${verdict}</p>`}
+      ${[1, 2, 3].map(s => barRow(SECN[s], st[s].att ? `${st[s].q}문제 풀이 · 틀림 ${st[s].w}회${st[s].u ? ` · 잘 모름 ${st[s].u}회` : ''}${st[s].q < 20 ? ' · 더 풀어야 정확해져요' : ''}` : '아직 안 풀었어요',
+        st[s].att ? st[s].acc : null, st[s].att ? scoreLevel(st[s].acc) : { c: 'none', l: '기록 없음' }, '점')).join('')}
+      <p class="note">예상 점수 = 그 과목 정답률(찍어서 맞힌 답은 틀린 것으로 계산). 실제 시험은 과목당 20문제, 문제당 5점이에요.</p>
+    </section>
+    <section class="card" aria-labelledby="wc-h">
+      <div class="card-h"><h2 id="wc-h">약한 챕터</h2><span>정답률 낮은 순</span></div>
+      ${weakCh.length ? weakCh.map(({ c, t }) => `<div class="wrow">
+        ${barRow(`${esc(c.t)} <small>${SSHORT[c.s]}</small>`, `${t.q}문제 풀이 · 틀리거나 모름 ${t.wq}문제`, t.acc, level(t), '%')}
+        <div class="wrow-b"><button class="btn ghost sm" data-concept="${c.id}">개념 보기</button>${t.wq ? `<button class="btn soft sm" data-practice="chw:${c.id}">틀린 ${t.wq}문제 풀기</button>` : ''}</div>
+      </div>`).join('') : '<p class="note">챕터마다 3번 이상 풀면 여기에 순위가 나와요.</p>'}
+    </section>
+    <section class="card" aria-labelledby="wt-h">
+      <div class="card-h"><h2 id="wt-h">자주 틀리는 개념</h2><span>누르면 개념 정리로</span></div>
+      ${tps.length ? `<ol class="tlist">${tps.map(({ id, t }) => `<li><button class="trow" data-concept="${DATA.cx.tp[id].ch}" data-ctp="${id}">
+        <span class="trow-t">${esc(DATA.cx.tp[id].t)}${chName(DATA.cx.tp[id].ch) !== DATA.cx.tp[id].t ? `<small>${esc(chName(DATA.cx.tp[id].ch))}</small>` : ''}</span>
+        <span class="trow-n"><span><b class="num">${t.wq}</b>문제</span><small>정답률 ${t.acc}%</small></span></button></li>`).join('')}</ol>` : '<p class="note">아직 틀린 개념이 없어요.</p>'}
+    </section>
+    <section class="card" aria-labelledby="ex-h">
+      <div class="card-h"><h2 id="ex-h">회차별 점수</h2><span>끝까지 푼 회차만</span></div>
+      ${exams.length ? exams.map(x => barRow(esc(x.s.title), [1, 2, 3].map(s => x.sec[s] ? `${SSHORT[s]} ${Math.round(x.sec[s].ok / x.sec[s].n * 100)}` : '').filter(Boolean).join(' · '),
+        x.pts, x.pass ? { c: 'ok', l: '합격' } : { c: 'bad', l: '불합격' }, '점')).join('') : '<p class="note">회차를 60문제 끝까지 풀면 여기에 점수가 쌓여요.</p>'}
+    </section>
+    ${untouched.length ? `<section class="card" aria-labelledby="un-h"><div class="card-h"><h2 id="un-h">아직 안 푼 챕터</h2><span>${untouched.length}개</span></div>
+      <div class="chips">${untouched.map(({ c }) => `<button class="chip" data-practice="ch:${c.id}">${esc(c.t)} <b>${(CK[c.id] || []).length}</b></button>`).join('')}</div>
+      <p class="note">누르면 그 챕터 문제만 모아서 풀어요.</p></section>` : ''}
+  </main>${tabbar('stats')}`;
+}
+
+/* ---- tab 3: 개념 정리 ---- */
+let notesSec = 0, noteFocus = null;
+function renderNotes() {
+  document.title = '개념 정리 · 컴활 1급 필기 CBT';
+  if (!DATA.cx) { app.innerHTML = `<main class="wrap home tabpage"><p>개념 자료가 없어요.</p></main>${tabbar('notes')}`; return; }
+  if (noteFocus) notesSec = DATA.cx.ch.find(c => c.id === noteFocus.ch)?.s || notesSec;
+  if (!notesSec) notesSec = subjStats().weak || 1;
+  const weakTp = Object.keys(DATA.cx.tp).map(id => ({ id, t: statsOf(TK[id] || []) }))
+    .filter(x => x.t.att && x.t.acc < 60).sort((a, b) => a.t.acc - b.t.acc || b.t.wq - a.t.wq);
+  const chs = DATA.cx.ch.filter(c => c.s === notesSec);
+  let no = 0;
+  app.innerHTML = `<main class="wrap home tabpage">
+    <header class="brand"><h1>개념 정리</h1><p>시나공 핵심 요약 186개를 챕터별로 · 기출에서 뽑은 보충 포함</p></header>
+    ${weakTp.length ? `<section class="card weakbox" aria-labelledby="wk-h"><div class="card-h"><h2 id="wk-h">부족한 개념 <span class="count num">${weakTp.length}</span></h2><span>정답률 60% 미만</span></div>
+      <div class="chips">${weakTp.slice(0, 12).map(({ id, t }) => `<button class="chip bad" data-concept="${DATA.cx.tp[id].ch}" data-ctp="${id}">${esc(DATA.cx.tp[id].t)} <b>${t.acc}%</b></button>`).join('')}</div></section>` : ''}
+    <div class="chips" role="group" aria-label="과목 선택">${[1, 2, 3].map(s => `<button class="chip" data-nsec="${s}" aria-pressed="${notesSec === s}">${SECN[s]}</button>`).join('')}</div>
+    <div class="chaps">${chs.map(c => {
+      no++; const t = statsOf(CK[c.id] || []);
+      const open = noteFocus && noteFocus.ch === c.id;
+      return `<details class="chap" id="ch-${c.id}" ${open ? 'open' : ''}><summary>
+          <span class="chap-no num">${no}장</span><span class="chap-t">${esc(c.t)}</span>${pill(t)}
+          <span class="chap-m">개념 ${c.tp.length}개 · 기출 ${(CK[c.id] || []).length}문제${t.att ? ` · 정답률 ${t.acc}%` : ''}</span>
+        </summary><div class="chap-b">${c.tp.map(id => {
+          const tp = DATA.cx.tp[id], ts = statsOf(TK[id] || []);
+          const topen = noteFocus && noteFocus.tp === id;
+          return `<details class="tp" id="tp-${id}" ${topen ? 'open' : ''}><summary>
+              <span class="tp-t">${esc(tp.t)}</span>${pill(ts)}
+              <span class="tp-m">기출 ${ts.n}문제${ts.att ? ` · 틀리거나 모름 ${ts.wq} · 정답률 ${ts.acc}%` : ''}</span>
+            </summary><div class="tp-b">
+              ${tp.n.map(entryHTML).join('')}
+              ${tp.x.length ? `<div class="more"><h4>더 알아두기</h4><ul>${tp.x.map(s => `<li>${termLine(s)}</li>`).join('')}</ul></div>` : ''}
+              ${ts.n ? `<button class="btn soft block" data-practice="tp:${id}">이 개념 기출 ${ts.n}문제 풀기${ts.wq ? ` (틀린 것 먼저)` : ''}</button>` : ''}
+            </div></details>`;
+        }).join('')}</div></details>`;
+    }).join('')}</div>
+    <p class="note">개념 번호(001~186)는 시나공 핵심 요약 PDF 번호예요. 요약집에 틀린 부분 두 곳은 고쳐서 표시했어요.</p>
+  </main>${tabbar('notes')}`;
+  if (noteFocus) {
+    const el = document.getElementById(noteFocus.tp ? 'tp-' + noteFocus.tp : 'ch-' + noteFocus.ch);
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+    noteFocus = null;
+  }
+}
+function startPractice(spec) {
+  const [kind, id] = spec.split(':');
+  let list = [], title = '';
+  const weakFirst = ks => [...ks.filter(k => { const r = rec(k); return r && (r[1] || r[4]); }), ...ks.filter(k => { const r = rec(k); return !(r && (r[1] || r[4])); })];
+  if (kind === 'tp') { list = weakFirst(TK[id] || []); title = '개념 · ' + DATA.cx.tp[id].t; }
+  const ch = DATA.cx.ch.find(c => c.id === id);
+  if (kind === 'ch') { list = CK[id] || []; title = '챕터 · ' + ch.t; }
+  if (kind === 'chw') { list = (CK[id] || []).filter(k => { const r = rec(k); return r && (r[1] || r[4]); }); title = '챕터 오답 · ' + ch.t; }
+  if (!list.length) return;
+  S.ss.topic = { list, pos: 0, picks: {}, u: Date.now(), title }; persist();
+  location.hash = 'q-topic';
 }
 function passOf(sc) {
   const secs = Object.entries(sc.sec).filter(([s]) => s !== '0');
@@ -540,8 +729,6 @@ function startSession(id) {
     const list = wrongKeys(wrongMode, wrongSec);
     if (!list.length) return;
     S.ss.wrong = { list, pos: 0, picks: {}, u: Date.now(), sec: wrongSec };
-  } else if (id === 'topic') {
-    return;
   } else if (id === 'random') {
     const bySec = { 1: [], 2: [], 3: [] };
     for (const s of DATA.sets) if (s.kind === 'exam') for (const q of DATA.q[s.id]) if (bySec[q.s]) bySec[q.s].push(key(s.id, q.n));
@@ -615,8 +802,7 @@ function toggleUnsure() {
 function afterHTML(k, q, picked) {
   const fb = fbHTML(k, q, picked);
   const ex = q.e && q.e.length ? blocks(q.e) : '<p class="empty-expl">이 문제는 해설이 준비되지 않았어요.</p>';
-  const memo = q.k && DATA.cards[q.k] ? `<section class="memo" aria-label="꼭 외울 것"><h3>꼭 외울 것 · <span>${esc(DATA.cards[q.k].t)}</span></h3>${cardHTML(q.k)}</section>` : '';
-  return `${fb}${memo}<section class="expl" aria-label="풀이"><h3>풀이</h3>${ex}</section>`;
+  return `${fb}<section class="expl" aria-label="풀이"><h3>풀이</h3>${ex}</section>`;
 }
 function pick(i) {
   const id = curId, list = sessList(id), sess = ensureSess(id);
@@ -735,9 +921,12 @@ function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('q-')) { const id = idFromHash(h.slice(2)); if (id && sessList(id).length) return renderQuiz(id); }
   if (h.startsWith('r-')) { const id = idFromHash(h.slice(2)); if (id && sessList(id).length) return renderResult(id); }
-  curId = null; renderHome();
+  curId = null;
+  if (h === 'stats') return renderStats();
+  if (h === 'notes') return renderNotes();
+  renderHome();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { route(); if (!location.hash.startsWith('#q-') && !noteFocus) window.scrollTo(0, 0); });
 app.addEventListener('click', e => {
   const t = e.target;
   const z = t.closest('[data-zoom]'); if (z) { zoom(z.dataset.zoom); return; }
@@ -753,14 +942,11 @@ app.addEventListener('click', e => {
     location.hash = 'q-wrong'; return;
   }
   const wm = t.closest('[data-wmode]'); if (wm && !wm.disabled) { wrongMode = wm.dataset.wmode; renderHome(); return; }
-  const ns = t.closest('[data-nsec]'); if (ns) { notesSec = +ns.dataset.nsec; renderHome(); document.getElementById('nt-h')?.scrollIntoView({ block: 'start' }); return; }
-  const tp = t.closest('[data-topic]');
-  if (tp) {
-    const list = topicKeys(tp.dataset.topic); if (!list.length) return;
-    S.ss.topic = { list, pos: 0, picks: {}, u: Date.now(), k: tp.dataset.topic }; persist();
-    location.hash = 'q-topic'; return;
-  }
-  const ws = t.closest('[data-wsec]'); if (ws && !ws.disabled) { const s = +ws.dataset.wsec; wrongSec = wrongSec === s ? 0 : s; renderHome(); return; }
+  const ns = t.closest('[data-nsec]'); if (ns) { notesSec = +ns.dataset.nsec; renderNotes(); window.scrollTo(0, 0); return; }
+  const cp = t.closest('[data-concept]');
+  if (cp) { noteFocus = { ch: cp.dataset.concept, tp: cp.dataset.ctp || null }; if (location.hash === '#notes') renderNotes(); else location.hash = 'notes'; return; }
+  const pr = t.closest('[data-practice]'); if (pr) { startPractice(pr.dataset.practice); return; }
+  const ws = t.closest('[data-wsec]'); if (ws && !ws.disabled) { wrongSec = +ws.dataset.wsec; renderHome(); return; }
   if (t.closest('[data-sheet]')) { openSheet(); return; }
 });
 document.addEventListener('keydown', e => {
@@ -784,6 +970,7 @@ async function boot() {
     return;
   }
   for (const s of DATA.sets) { SETS[s.id] = s; DATA.q[s.id].forEach((q, idx) => { QMAP[key(s.id, q.n)] = { q, sid: s.id, idx }; }); }
+  indexConcepts();
   route();
   initRemote();
 }

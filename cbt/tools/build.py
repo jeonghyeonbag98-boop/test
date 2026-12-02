@@ -29,6 +29,8 @@ SUBJ = json.load(open(_SUBJ)) if os.path.exists(_SUBJ) else {}
 _DIR = os.path.dirname(EXPL.rstrip('/'))
 TMAP = json.load(open(os.path.join(_DIR, 'topic_map.json'))) if os.path.exists(os.path.join(_DIR, 'topic_map.json')) else {}
 CARDS = json.load(open(os.path.join(_DIR, 'cards.json'))) if os.path.exists(os.path.join(_DIR, 'cards.json')) else {}
+# optional concept book (concepts.py) with its figures in sumimg/
+CX = json.load(open(os.path.join(_DIR, 'concepts.json'))) if os.path.exists(os.path.join(_DIR, 'concepts.json')) else None
 OVERRIDE = {('m2026_03', 6): 2}
 SEC = {1: '컴퓨터 일반', 2: '스프레드시트 일반', 3: '데이터베이스 일반'}
 
@@ -189,8 +191,11 @@ print('spacing joins', len(splog), 'spaced', sum(1 for r in splog if r[3] == ' '
 os.makedirs(os.path.join(APP, 'img'), exist_ok=True)
 for f in used_imgs:
     shutil.copy(os.path.join(OUT, f), os.path.join(APP, f))
-used_cards = {q['k'] for qs in data['q'].values() for q in qs if 'k' in q}
-data['cards'] = {k: v for k, v in CARDS.items() if k in used_cards}
+if CX:
+    data['cx'] = CX
+    for f in os.listdir(os.path.join(_DIR, 'sumimg')):
+        os.makedirs(os.path.join(APP, 'img'), exist_ok=True)
+        shutil.copy(os.path.join(_DIR, 'sumimg', f), os.path.join(APP, 'img', f))
 json.dump(data, open(os.path.join(APP, 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('official', stats['official'], 'written', stats['written'], 'propagated', stats.get('propagated', 0), 'missing', len(stats['none']), 'imgs', len(used_imgs),
       'size', os.path.getsize(os.path.join(APP, 'data.json')))
